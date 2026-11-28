@@ -94,7 +94,54 @@ function possibleMoves(cellNumber, pieceType) {
             break
         case 'r':
         case 'R':
-            
+            upMovement: for (let i = r - 1; i >= 1; i--) {
+                if (board[locateCellNumber(i, c) - 1] == 0) {
+                    possibleMoves.push(locateCellNumber(i, c))
+                } else {
+                    if (isWhite(pieceType)) {
+                        if (!isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
+                    } else {
+                        if (isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
+                    }
+                    break upMovement
+                }
+            }
+            downMovement: for (let i = r + 1; i <= 8; i++) {
+                if (board[locateCellNumber(i, c) - 1] == 0) {
+                    possibleMoves.push(locateCellNumber(i, c))
+                } else {
+                    if (isWhite(pieceType)) {
+                        if (!isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
+                    } else {
+                        if (isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
+                    }
+                    break downMovement 
+                }
+            }
+            rightMovement: for (let i = c + 1; i <= 8; i++) {
+                if (board[locateCellNumber(r, i) - 1] == 0) {
+                    possibleMoves.push(locateCellNumber(r, i))
+                } else {
+                    if (isWhite(pieceType)) {
+                        if (!isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
+                    } else {
+                        if (isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
+                    }
+                    break rightMovement
+                }
+            }
+            leftMovement: for (let i = c - 1; i >= 1; i--) {
+                if (board[locateCellNumber(r, i) - 1] == 0) {
+                    possibleMoves.push(locateCellNumber(r, i))
+                } else {
+                    if (isWhite(pieceType)) {
+                        if (!isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
+                    } else {
+                        if (isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
+                    }
+                    break leftMovement
+                }
+            }
     }
 
     const currentCell = document.getElementById(cellNumber)
