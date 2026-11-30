@@ -1,6 +1,7 @@
 import { fen_values } from './values.js'
 
 let board
+let selectedCell
 
 function createBoard() {
     const grid = document.createElement('table')
@@ -22,6 +23,22 @@ function createBoard() {
     }
     document.body.appendChild(grid)
     addPieces('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR')
+
+    grid.addEventListener('click', (e) => {
+        const cell = e.target.closest('td')
+        const cellNumber = Number(cell.id)
+        if (cell.classList.contains('possible')) {
+            movePiece(selectedCell, cellNumber)
+            selectedCell = null
+        } else if (selectedCell == cellNumber) {
+            selectedCell = null
+            removeClassFromAll('possible')
+            removeClassFromAll('selected')
+        } else if (board[selectedCell - 1] != 0) {
+            selectedCell = cellNumber
+            possibleMoves(cellNumber, board[cellNumber - 1])
+        }
+    })
 }
 
 function locateCell(cellNumber) {
@@ -39,19 +56,14 @@ function isWhite(piece) {
     return piece.toUpperCase() === piece && piece.toLowerCase() !== piece
 }
 
-function removeClassFromAll(target, clean = false) {
+function removeClassFromAll(target) {
     const elements = document.querySelectorAll(`.${target}`)
     elements.forEach(e => {
         e.classList.remove(target)
-        if (clean == true) {
-            const clone = e.cloneNode(true)
-            e.replaceWith(clone)
-        }
     })
 }
 
 function possibleMoves(cellNumber, pieceType) {
-    removeClassFromAll('possible', true)
 
     console.log(cellNumber, pieceType)
     const [r, c] = locateCell(cellNumber)
@@ -94,68 +106,30 @@ function possibleMoves(cellNumber, pieceType) {
             break
         case 'r':
         case 'R':
-            upMovement: for (let i = r - 1; i >= 1; i--) {
-                if (board[locateCellNumber(i, c) - 1] == 0) {
-                    possibleMoves.push(locateCellNumber(i, c))
-                } else {
-                    if (isWhite(pieceType)) {
-                        if (!isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
+            function plusMovement(rMod, cMod) {
+                for (let i = 1; i < 8; i++) {
+                    const newR = r + (rMod * i)
+                    const newC = c + (cMod * i)
+                    if (newR < 1 || newR > 8 || newC > 8 || newC < 1) break
+                    const target = board[locateCellNumber(newR, newC) - 1]
+                    if (target == 0) {
+                        possibleMoves.push(locateCellNumber(newR, newC))
                     } else {
-                        if (isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
+                        if (isWhite(pieceType) != isWhite(target)) possibleMoves.push(locateCellNumber(newR, newC))
+                        break
                     }
-                    break upMovement
                 }
             }
-            downMovement: for (let i = r + 1; i <= 8; i++) {
-                if (board[locateCellNumber(i, c) - 1] == 0) {
-                    possibleMoves.push(locateCellNumber(i, c))
-                } else {
-                    if (isWhite(pieceType)) {
-                        if (!isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
-                    } else {
-                        if (isWhite(board[locateCellNumber(i, c) - 1])) possibleMoves.push(locateCellNumber(i, c))
-                    }
-                    break downMovement 
-                }
-            }
-            rightMovement: for (let i = c + 1; i <= 8; i++) {
-                if (board[locateCellNumber(r, i) - 1] == 0) {
-                    possibleMoves.push(locateCellNumber(r, i))
-                } else {
-                    if (isWhite(pieceType)) {
-                        if (!isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
-                    } else {
-                        if (isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
-                    }
-                    break rightMovement
-                }
-            }
-            leftMovement: for (let i = c - 1; i >= 1; i--) {
-                if (board[locateCellNumber(r, i) - 1] == 0) {
-                    possibleMoves.push(locateCellNumber(r, i))
-                } else {
-                    if (isWhite(pieceType)) {
-                        if (!isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
-                    } else {
-                        if (isWhite(board[locateCellNumber(r, i) - 1])) possibleMoves.push(locateCellNumber(r, i))
-                    }
-                    break leftMovement
-                }
-            }
+            plusMovement(-1, 0)
+            plusMovement(1, 0)
+            plusMovement(0, 1)
+            plusMovement(0, -1)
     }
 
-    const currentCell = document.getElementById(cellNumber)
-    if (currentCell.classList.contains('selected')) {
-        currentCell.classList.remove('selected')
-    } else {
-        for (let i = 0; i < possibleMoves.length; i++) {
-            const possibleMove = document.getElementById(possibleMoves[i])
-            possibleMove.classList.add('possible')
-            possibleMove.addEventListener('click', movePiece.bind(null, cellNumber, possibleMoves[i]))
-        }
-        removeClassFromAll('selected')
-        currentCell.classList.add('selected')
+    for (let i = 0; i < possibleMoves.length; i++) {
+        document.getElementById(possibleMoves[i]).classList.add('possible')
     }
+    
     console.log(possibleMoves)
 }
 
@@ -181,7 +155,7 @@ function addPieces(FEN) {
 }
 
 function redrawBoard() {
-    removeClassFromAll('possible', true)
+    removeClassFromAll('possible')
     removeClassFromAll('selected')
 
     const grid = document.querySelector('table')
@@ -193,7 +167,6 @@ function redrawBoard() {
             const chess_piece = document.createElement('img')
             const isWhite = board[i].toUpperCase() === board[i] && board[i].toLowerCase() !== board[i]
             chess_piece.src = fen_values[board[i].toLowerCase()][isWhite ? 1 : 0]
-            chess_piece.addEventListener('click', possibleMoves.bind(null, i + 1, board[i]))
             const cell = document.getElementById(i + 1)
             cell.appendChild(chess_piece)
         }
