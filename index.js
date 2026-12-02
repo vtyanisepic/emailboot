@@ -30,12 +30,13 @@ function createBoard() {
         if (cell.classList.contains('possible')) {
             movePiece(selectedCell, cellNumber)
             selectedCell = null
+            removeClassFromAll('possible')
         } else if (selectedCell == cellNumber) {
             selectedCell = null
             removeClassFromAll('possible')
-            removeClassFromAll('selected')
         } else if (board[selectedCell - 1] != 0) {
             selectedCell = cellNumber
+            removeClassFromAll('possible')
             possibleMoves(cellNumber, board[cellNumber - 1])
         }
     })
@@ -124,6 +125,34 @@ function possibleMoves(cellNumber, pieceType) {
             plusMovement(1, 0)
             plusMovement(0, 1)
             plusMovement(0, -1)
+            break
+        case 'n':
+        case 'N':
+            const knightMoves = [
+                [-2, 1], [-2, -1], 
+                [-1, 2], [1, 2], 
+                [2, 1], [2, -1], 
+                [1, -2], [-1, -2]
+            ]
+            for (const [rMod, cMod] of knightMoves) {
+                const newR = r + rMod
+                const newC = c + cMod
+                if (newR < 1 || newR > 8 || newC > 8 || newC < 1) continue
+                const target = board[locateCellNumber(newR, newC) - 1]
+                if (target == 0) {
+                    possibleMoves.push(locateCellNumber(newR, newC))
+                } else {
+                    if (isWhite(pieceType) != isWhite(target)) possibleMoves.push(locateCellNumber(newR, newC))
+                }
+            }
+            break
+        case 'b':
+        case 'B':
+            function xMovement(rMod, cMod) {
+                for (let i = 1; i < 8; i++) {
+                    
+                }
+            }
     }
 
     for (let i = 0; i < possibleMoves.length; i++) {
