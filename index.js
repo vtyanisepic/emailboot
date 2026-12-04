@@ -2,6 +2,7 @@ import { fen_values } from './values.js'
 
 let board
 let selectedCell
+let turns = 0
 
 function createBoard() {
     const grid = document.createElement('table')
@@ -65,7 +66,6 @@ function removeClassFromAll(target) {
 }
 
 function possibleMoves(cellNumber, pieceType) {
-
     console.log(cellNumber, pieceType)
     const [r, c] = locateCell(cellNumber)
     let possibleMoves = []
@@ -148,13 +148,24 @@ function possibleMoves(cellNumber, pieceType) {
             break
         case 'b':
         case 'B':
-            function xMovement(rMod, cMod) {
-                for (let i = 1; i < 8; i++) {
-                    
-                }
-            }
+            plusMovement(-1, 1)
+            plusMovement(-1, -1)
+            plusMovement(1, 1)
+            plusMovement(1, -1)
+        break
+        case 'q':
+        case 'Q':
+            plusMovement(-1, 0)
+            plusMovement(1, 0)
+            plusMovement(0, 1)
+            plusMovement(0, -1)
+            plusMovement(-1, 1)
+            plusMovement(-1, -1)
+            plusMovement(1, 1)
+            plusMovement(1, -1)
     }
 
+    if (isWhite(pieceType) != (turns % 2 == 0)) return
     for (let i = 0; i < possibleMoves.length; i++) {
         document.getElementById(possibleMoves[i]).classList.add('possible')
     }
@@ -167,6 +178,7 @@ function movePiece(piecePosition, targetPosition) {
     console.log(board[piecePosition - 1])
     board[targetPosition - 1] = board[piecePosition - 1]
     board[piecePosition - 1] = 0
+    turns++
     redrawBoard()
 }
 
